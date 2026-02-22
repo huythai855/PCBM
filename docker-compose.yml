@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: pcbm-postgres
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: phochobamien
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U username"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pcbm-network
+
+  # Backend API
+  backend:
+    build:
+      context: ./PhoChoBaMien
+      dockerfile: Dockerfile
+    container_name: pcbm-backend
+    environment:
+      DATABASE_URL: postgresql://username:password123@postgres:5432/phochobamien
+      SECRET_KEY: dev-secret-key-change-in-production
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 10080
+      MARKET_TAX_RATE: 0.10
+      CRAFT_COST_BASE: 5000
+      CRAFT_DURATION_BASE: 3600
+      EXP_PER_ACTION: 10
+      EXP_TO_LEVEL_UP_BASE: 100
+      LEVEL_UP_REWARD: 1000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - pcbm-network
+    restart: unless-stopped
+
+  # Frontend
+  frontend:
+    build:
+      context: ./PCBM-frontend
+      dockerfile: Dockerfile
+    container_name: pcbm-frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - pcbm-network
+    restart: unless-stopped
+
+networks:
+  pcbm-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local

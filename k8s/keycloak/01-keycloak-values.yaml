@@ -1,0 +1,61 @@
+# Helm values for Keycloak deployment
+# Install with: helm install keycloak bitnami/keycloak -n phochobamien -f keycloak-values.yaml
+
+# Allow non-Bitnami images
+global:
+  security:
+    allowInsecureImages: true
+
+# Use official Keycloak image instead of Bitnami
+image:
+  registry: docker.io
+  repository: keycloak/keycloak
+  tag: latest
+  pullPolicy: IfNotPresent
+
+auth:
+  adminUser: admin
+  adminPassword: admin123
+
+postgresql:
+  enabled: false  # Use existing PostgreSQL
+
+externalDatabase:
+  host: postgres
+  port: 5432
+  user: username
+  password: password123
+  database: phochobamien
+
+service:
+  type: ClusterIP
+  ports:
+    http: 8080
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  hostname: keycloak.pcbm.local
+  path: /
+  pathType: Prefix
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+
+resources:
+  requests:
+    memory: 512Mi
+    cpu: 500m
+  limits:
+    memory: 1Gi
+    cpu: 1000m
+
+replicaCount: 1
+
+# Keycloak specific configuration
+extraEnvVars:
+  - name: KC_PROXY
+    value: "edge"
+  - name: KC_HOSTNAME_STRICT
+    value: "false"
+  - name: KC_HTTP_ENABLED
+    value: "true"

@@ -1,0 +1,157 @@
+# RBAC (Role-Based Access Control) for Phố Chợ Ba Miền
+# Creates ServiceAccounts and restricts permissions
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backend-service-account
+  namespace: phochobamien
+  labels:
+    app: backend
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: frontend-service-account
+  namespace: phochobamien
+  labels:
+    app: frontend
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: postgres-service-account
+  namespace: phochobamien
+  labels:
+    app: postgres
+
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: keycloak-service-account
+  namespace: phochobamien
+  labels:
+    app: keycloak
+
+---
+# Role for backend pods (minimal permissions)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backend-role
+  namespace: phochobamien
+rules:
+# Allow reading ConfigMaps and Secrets (for env vars)
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list"]
+# Allow reading endpoints (for service discovery)
+- apiGroups: [""]
+  resources: ["endpoints"]
+  verbs: ["get", "list"]
+
+---
+# RoleBinding for backend
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backend-role-binding
+  namespace: phochobamien
+subjects:
+- kind: ServiceAccount
+  name: backend-service-account
+  namespace: phochobamien
+roleRef:
+  kind: Role
+  name: backend-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Role for frontend pods (minimal permissions)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: frontend-role
+  namespace: phochobamien
+rules:
+# Allow reading ConfigMaps (for env vars)
+- apiGroups: [""]
+  resources: ["configmaps"]
+  verbs: ["get", "list"]
+
+---
+# RoleBinding for frontend
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: frontend-role-binding
+  namespace: phochobamien
+subjects:
+- kind: ServiceAccount
+  name: frontend-service-account
+  namespace: phochobamien
+roleRef:
+  kind: Role
+  name: frontend-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Role for postgres pods (minimal permissions)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: postgres-role
+  namespace: phochobamien
+rules:
+# Allow reading ConfigMaps and Secrets (for env vars)
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list"]
+
+---
+# RoleBinding for postgres
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: postgres-role-binding
+  namespace: phochobamien
+subjects:
+- kind: ServiceAccount
+  name: postgres-service-account
+  namespace: phochobamien
+roleRef:
+  kind: Role
+  name: postgres-role
+  apiGroup: rbac.authorization.k8s.io
+
+---
+# Role for keycloak pods (minimal permissions)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: keycloak-role
+  namespace: phochobamien
+rules:
+# Allow reading ConfigMaps and Secrets (for env vars)
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list"]
+
+---
+# RoleBinding for keycloak
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: keycloak-role-binding
+  namespace: phochobamien
+subjects:
+- kind: ServiceAccount
+  name: keycloak-service-account
+  namespace: phochobamien
+roleRef:
+  kind: Role
+  name: keycloak-role
+  apiGroup: rbac.authorization.k8s.io

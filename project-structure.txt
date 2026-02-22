@@ -1,0 +1,9 @@
+Structure của project
+
+
+/PhoChoBaMien: thư mục Backend
+/PCBM-frontend: thư mục frontend
+
+
+
+

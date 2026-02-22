@@ -1,0 +1,33 @@
+IMPLEMENTATION CHECK LIST
+
+
+phase 0: matching
+[] matching frontend and backend: prioritize modifying frontend to backend, to keep the backend consistently correct
+
+phase 1: k8s local
+[x] Docker Desktop: available
+[x] Minikube: available
+[x] Helm: available
+
+phase 2: Authentication
+[x] PostgreSQL: để làm DB cho Keycloak -> bỏ, dùng chung db đã có sắn
+[ ] Keycloak: tạo Client cho Frontend (React) và Backend (FastAPI) -> cũng ko cần cho game đâu, chỉ cần đủ để login hệ thống là được
+[ ] Nginx Ingress Controller: Cấu hình các annotations cho Rate Limiting.
+[ ] Cert-manager: Cấu hình ClusterIssuer để làm việc với Let's Encrypt. 
+[ ] Cấu hình Firewall: Thiết lập Security Group hoặc iptables trên máy để chỉ mở các cổng cần thiết (80, 443). -> hiện tại cứ mở nhiều hơn
+
+
+
+Phase 3: Logging & Monitoring
+[ ] Cấu hình Backend FastAPI: Cài đặt thư viện prometheus-fastapi-instrumentator để expose metrics.
+[ ] Cài đặt Prometheus & Grafana: Cách nhanh nhất là dùng kube-prometheus-stack.
+[ ] Cài đặt Loki & Promtail: Dùng Helm chart của Grafana.
+[ ] Kết nối Data Source: Trong Grafana, thêm Loki và Prometheus làm nguồn dữ liệu.
+
+
+
+Giai đoạn 4: Integration (Frontend & Backend)
+[ ] Backend: Viết Middleware trong FastAPI để verify JWT từ Keycloak cho mỗi request.
+[ ] Frontend: Tích hợp thư viện keycloak-js để xử lý luồng Login/Redirect và lưu trữ Token.
+[ ] Kiểm thử: Thử truy cập app qua HTTPS và kiểm tra xem Log có xuất hiện trên Grafana không.
+
